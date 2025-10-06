@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuel Order System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #1e3a8a, #1e40af, #0f172a);
+      min-height: 100vh;
+      color: #fff;
+      transition: background 1s ease-in-out;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .glow-btn {
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.7);
+      transition: all 0.3s ease;
+    }
+
+    .glow-btn:hover {
+      box-shadow: 0 0 25px rgba(59, 130, 246, 1);
+      transform: scale(1.05);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.7s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .profile-icon {
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .profile-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .status-pending { color: #facc15; }  /* yellow */
+    .status-completed { color: #22c55e; } /* green */
+    .status-cancelled { color: #ef4444; } /* red */
+  </style>
+</head>
+
+<body class="text-gray-100">
+
+  <!-- LOGIN / REGISTRATION -->
+  <div id="authPage" class="min-h-screen flex items-center justify-center fade-in">
+    <div class="glass p-8 rounded-2xl w-full max-w-md text-center">
+      <h2 class="text-3xl font-bold mb-6 text-blue-300">Fuel Order Portal</h2>
+
+      <!-- LOGIN FORM -->
+      <div id="loginForm">
+        <input id="loginEmail" type="email" placeholder="Email" class="w-full p-3 mb-3 rounded bg-gray-800 border border-gray-600 text-white" />
+        <input id="loginPassword" type="password" placeholder="Password" class="w-full p-3 mb-3 rounded bg-gray-800 border border-gray-600 text-white" />
+        <button onclick="login()" class="w-full bg-blue-600 text-white py-3 rounded glow-btn">Login</button>
+        <p class="text-sm text-gray-300 mt-4">New here?
+          <a href="#" onclick="showRegister()" class="text-blue-400 hover:underline">Register</a>
+        </p>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="registerForm" class="hidden">
+        <input id="regName" type="text" placeholder="Full Name" class="w-full p-3 mb-3 rounded bg-gray-800 border border-gray-600 text-white" />
+        <input id="regEmail" type="email" placeholder="Email" class="w-full p-3 mb-3 rounded bg-gray-800 border border-gray-600 text-white" />
+        <input id="regPhone" type="text" placeholder="Phone" class="w-full p-3 mb-3 rounded bg-gray-800 border border-gray-600 text-white" />
+        <input id="regPassword" type="password" placeholder="Password" class="w-full p-3 mb-3 rounded bg-gray-800 border border-gray-600 text-white" />
+        <button onclick="register()" class="w-full bg-green-600 text-white py-3 rounded glow-btn">Register</button>
+        <p class="text-sm text-gray-300 mt-4">Already have an account?
+          <a href="#" onclick="showLogin()" class="text-blue-400 hover:underline">Login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME PAGE -->
+  <div id="homePage" class="hidden min-h-screen flex flex-col items-center p-6 fade-in relative">
+    <!-- Profile Icon -->
+    <div class="absolute top-6 right-8">
+      <button onclick="openProfile()" class="bg-white text-blue-800 rounded-full w-10 h-10 flex items-center justify-center profile-icon font-bold">
+        👤
+      </button>
+    </div>
+
+    <h1 class="text-4xl font-extrabold mb-6 text-blue-200">Welcome to Fuel Portal</h1>
+
+    <!-- Fuel Prices -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 w-full max-w-4xl">
+      <div class="glass p-6 rounded-2xl text-center hover:scale-105 transition">
+        <h2 class="font-bold text-lg">⛽ Petrol</h2>
+        <p class="text-2xl font-semibold text-green-400 mt-2">₹104.50/L</p>
+      </div>
+      <div class="glass p-6 rounded-2xl text-center hover:scale-105 transition">
+        <h2 class="font-bold text-lg">🛢 Diesel</h2>
+        <p class="text-2xl font-semibold text-green-400 mt-2">₹92.80/L</p>
+      </div>
+      <div class="glass p-6 rounded-2xl text-center hover:scale-105 transition">
+        <h2 class="font-bold text-lg">🔥 Propane</h2>
+        <p class="text-2xl font-semibold text-green-400 mt-2">₹74.30/L</p>
+      </div>
+    </div>
+
+    <!-- Current Order -->
+    <div class="glass p-6 rounded-2xl w-full max-w-3xl mb-6">
+      <h2 class="text-2xl font-bold mb-2">📦 Current Order</h2>
+      <p id="currentOrder" class="text-gray-200">No current order.</p>
+    </div>
+
+    <!-- Order History -->
+    <div class="glass p-6 rounded-2xl w-full max-w-3xl mb-6">
+      <h2 class="text-2xl font-bold mb-2">🧾 Order History</h2>
+      <ul id="orderHistory" class="space-y-2 text-gray-300">
+        <li>No previous orders.</li>
+      </ul>
+    </div>
+
+    <!-- New Order Button -->
+    <button onclick="openOrderForm()" class="bg-blue-600 text-white px-8 py-3 rounded-full glow-btn">
+      + Place New Order
+    </button>
+  </div>
+
+  <!-- NEW ORDER PAGE -->
+  <div id="newOrderPage" class="hidden min-h-screen flex flex-col items-center p-6 fade-in">
+    <h2 class="text-3xl font-bold mb-6 text-blue-200">🛒 Place New Order</h2>
+    <div class="glass p-6 rounded-2xl w-full max-w-lg">
+      <label class="block mb-2 font-semibold">Fuel Type</label>
+      <select id="fuelType" class="w-full bg-gray-800 border border-gray-600 p-2 mb-3 rounded text-white">
+        <option>Petrol</option>
+        <option>Diesel</option>
+        <option>Propane</option>
+      </select>
+
+      <label class="block mb-2 font-semibold">Quantity (Litres)</label>
+      <input id="quantity" type="number" class="w-full bg-gray-800 border border-gray-600 p-2 mb-3 rounded text-white" placeholder="Enter litres" />
+
+      <label class="block mb-2 font-semibold">Payment Method</label>
+      <select id="payment" class="w-full bg-gray-800 border border-gray-600 p-2 mb-3 rounded text-white">
+        <option>Cash</option>
+        <option>Card</option>
+        <option>UPI</option>
+      </select>
+
+      <label class="block mb-2 font-semibold">Delivery Address</label>
+      <textarea id="address" class="w-full bg-gray-800 border border-gray-600 p-2 mb-4 rounded text-white" rows="3" placeholder="Enter address"></textarea>
+
+      <button onclick="submitOrder()" class="w-full bg-green-600 py-2 rounded glow-btn mb-3">Submit Order</button>
+      <button onclick="goHome()" class="w-full bg-gray-600 py-2 rounded hover:bg-gray-700">Cancel</button>
+    </div>
+  </div>
+
+  <!-- PROFILE PAGE -->
+  <div id="profilePage" class="hidden min-h-screen flex flex-col items-center p-6 fade-in">
+    <h2 class="text-3xl font-bold mb-6 text-blue-200">👤 My Profile</h2>
+    <div class="glass p-6 rounded-2xl w-full max-w-lg">
+      <label class="block mb-2 font-semibold">Full Name</label>
+      <input id="profileName" type="text" class="w-full bg-gray-800 border border-gray-600 p-2 mb-3 rounded text-white" />
+
+      <label class="block mb-2 font-semibold">Address</label>
+      <textarea id="profileAddress" class="w-full bg-gray-800 border border-gray-600 p-2 mb-4 rounded text-white" rows="3"></textarea>
+
+      <button onclick="saveProfile()" class="w-full bg-green-600 py-2 rounded glow-btn mb-3">Save Changes</button>
+      <button onclick="goHome()" class="w-full bg-gray-600 py-2 rounded hover:bg-gray-700">Back to Home</button>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = { name: "User", address: "123 Main Street" };
+
+    // Example orders
+    const exampleOrders = [
+      "Fuel: Petrol, Quantity: 20L, Payment: Cash, Address: 123 Main Street, Status: ✅ Completed",
+      "Fuel: Diesel, Quantity: 15L, Payment: Card, Address: 123 Main Street, Status: 🟡 Pending",
+      "Fuel: Propane, Quantity: 10L, Payment: UPI, Address: 123 Main Street, Status: 🔴 Cancelled"
+    ];
+
+    window.onload = function() {
+      // Set initial example order
+      document.getElementById("currentOrder").innerText = exampleOrders[1];
+      const historyElem = document.getElementById("orderHistory");
+      historyElem.innerHTML = "";
+      exampleOrders.forEach(order => {
+        let colorClass = order.includes("Completed") ? "status-completed" :
+                         order.includes("Pending") ? "status-pending" : "status-cancelled";
+        historyElem.innerHTML += `<li class="${colorClass}">${order}</li>`;
+      });
+    }
+
+    function showRegister() {
+      document.getElementById("loginForm").classList.add("hidden");
+      document.getElementById("registerForm").classList.remove("hidden");
+    }
+
+    function showLogin() {
+      document.getElementById("registerForm").classList.add("hidden");
+      document.getElementById("loginForm").classList.remove("hidden");
+    }
+
+    function login() {
+      document.getElementById("authPage").classList.add("hidden");
+      document.getElementById("homePage").classList.remove("hidden");
+    }
+
+    function register() {
+      const name = document.getElementById("regName").value;
+      currentUser.name = name || "User";
+      alert("Registration successful!");
+      showLogin();
+    }
+
+    function openOrderForm() {
+      document.getElementById("homePage").classList.add("hidden");
+      document.getElementById("newOrderPage").classList.remove("hidden");
+    }
+
+    function goHome() {
+      document.querySelectorAll("#newOrderPage, #profilePage").forEach(p => p.classList.add("hidden"));
+      document.getElementById("homePage").classList.remove("hidden");
+    }
+
+    function submitOrder() {
+      const fuel = document.getElementById("fuelType").value;
+      const qty = document.getElementById("quantity").value;
+      const pay = document.getElementById("payment").value;
+      const addr = document.getElementById("address").value;
+
+      if (!qty || !addr) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      const summary = `Fuel: ${fuel}, Quantity: ${qty}L, Payment: ${pay}, Address: ${addr}, Status: 🟡 Pending`;
+      document.getElementById("currentOrder").innerText = summary;
+      document.getElementById("orderHistory").innerHTML += `<li class="status-pending">${summary}</li>`;
+
+      alert("Order placed successfully! Status: Pending");
+      goHome();
+    }
+
+    function openProfile() {
+      document.getElementById("homePage").classList.add("hidden");
+      document.getElementById("profilePage").classList.remove("hidden");
+      document.getElementById("profileName").value = currentUser.name;
+      document.getElementById("profileAddress").value = currentUser.address;
+    }
+
+    function saveProfile() {
+      const name = document.getElementById("profileName").value;
+      const address = document.getElementById("profileAddress").value;
+
+      currentUser.name = name;
+      currentUser.address = address;
+
+      alert("Profile updated successfully!");
+      goHome();
+    }
+  </script>
+</body>
+</html>
